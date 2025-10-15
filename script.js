@@ -86,6 +86,19 @@ document.addEventListener('DOMContentLoaded', function() {
         displaySavedItems(items);
     }
     
+    // Function to calculate days between two dates
+    function calculateDaysBetweenDates(purchaseDate) {
+        const today = new Date();
+        // Set time to midnight for accurate day calculation
+        today.setHours(0, 0, 0, 0);
+        const purchaseDay = new Date(purchaseDate);
+        purchaseDay.setHours(0, 0, 0, 0);
+        
+        const timeDiff = today.getTime() - purchaseDay.getTime();
+        const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24)) + 1; // Add 1 to include today
+        return Math.max(1, daysDiff); // Ensure at least 1 day
+    }
+    
     // Function to display saved items
     function displaySavedItems(items) {
         if (items.length === 0) {
@@ -98,12 +111,17 @@ document.addEventListener('DOMContentLoaded', function() {
         items.forEach(item => {
             const purchaseDate = new Date(item.purchaseDate);
             const formattedDate = purchaseDate.toLocaleDateString('zh-CN');
+            
+            // Calculate the current daily cost based on actual days since purchase
+            const currentDays = calculateDaysBetweenDates(purchaseDate);
+            const currentDailyCost = item.cost / currentDays;
+            
             html += `
                 <li class="saved-item">
                     <div class="saved-item-info">
                         <div class="saved-item-name">${item.name}</div>
                         <div class="saved-item-cost">购买价格: ¥${item.cost.toFixed(2)} | 购买日期: ${formattedDate}</div>
-                        <div class="saved-item-daily">每日成本: ¥${item.dailyCost.toFixed(2)}</div>
+                        <div class="saved-item-daily">每日成本: ¥${currentDailyCost.toFixed(2)} (已使用 ${currentDays} 天)</div>
                     </div>
                     <div class="saved-item-actions">
                         <button class="delete-btn" data-id="${item.id}">删除</button>
